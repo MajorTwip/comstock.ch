@@ -33,6 +33,7 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
 
       - name: Build and push Docker image
+        if: github.ref == 'refs/heads/main'
         id: push
         uses: docker/build-push-action@f2a1d5e99d037542a71f64918e516c093c6f3fc4
         with:
@@ -42,6 +43,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Generate artifact attestation
+        if: steps.push.outcome == 'success'
         uses: actions/attest-build-provenance@v2
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
@@ -50,7 +52,7 @@ jobs:
 
       # Arcane updates in the background: a green step means "accepted", not "deployed"
       - name: Redeploy in Arcane
-        if: github.ref == 'refs/heads/main'
+        if: steps.push.outcome == 'success'
         env:
           WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
         run: curl -fsS -o /dev/null --retry 3 --max-time 30 -X POST "$WEBHOOK_URL"
