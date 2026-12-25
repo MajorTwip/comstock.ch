@@ -50,9 +50,4 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
-      # Arcane updates in the background: a green step means "accepted", not "deployed"
-      - name: Redeploy in Arcane
-        if: steps.push.outcome == 'success'
-        env:
-          WEBHOOK_URL: ${{ secrets.ARCANE_WEBHOOK_URL }}
-        run: curl -fsS -o /dev/null --retry 3 --max-time 30 -X POST "$WEBHOOK_URL"
+
